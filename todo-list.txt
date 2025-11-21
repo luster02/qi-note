@@ -1,0 +1,67 @@
+LISTA DE TAREAS - Aplicación Qi Note
+====================================
+
+1. Componente NoteCard - Manejadores de Acciones
+   Ubicación: app/components/NoteCard.tsx (línea 43)
+   Descripción: El componente NoteCard tiene dos botones de acción (marca de verificación ✔ para completar notas e icono de papelera para eliminar notas) que actualmente no tienen manejadores onClick. Estos botones necesitan conectarse a funciones de callback pasadas desde el componente padre (page.tsx).
+   
+   Tareas:
+   - Agregar prop onComplete a la interfaz NoteCardProps para manejar la finalización de notas (cambiar estado entre "active" y "completed")
+   - Agregar prop onDelete a la interfaz NoteCardProps para manejar la eliminación de notas
+   - Conectar el botón de marca de verificación (✔) al callback onComplete
+   - Conectar el botón del icono de papelera al callback onDelete
+   - Pasar la función updateNote del NotesContext como manejador onComplete en page.tsx
+   - Pasar la función deleteNote del NotesContext como manejador onDelete en page.tsx
+   - Pasar el note.id a ambos manejadores para que sepan qué nota actualizar/eliminar
+   
+   Contexto: El NotesContext ya proporciona las funciones updateNote(id, updates) y deleteNote(id) que pueden usarse. El componente page.tsx necesita pasar estas como props a cada instancia de NoteCard.
+
+
+2. Componente SearchBar - Conexión del Manejador de Búsqueda
+   Ubicación: app/components/SearchBar.tsx (línea 6)
+   Descripción: El componente SearchBar tiene una prop onSearch que se está usando internamente, pero no se está pasando desde el componente padre (page.tsx). Aunque el componente tiene una función vacía por defecto, debería recibir el manejador de búsqueda real.
+   
+   Tareas:
+   - Verificar que la función handleSearch en page.tsx esté correctamente conectada
+   - Pasar handleSearch como prop onSearch al componente SearchBar en page.tsx
+   - Asegurar que la funcionalidad de búsqueda funcione correctamente con setSearchQuery del NotesContext
+   
+   Contexto: El page.tsx tiene una función handleSearch que llama a setSearchQuery del contexto, pero SearchBar actualmente se llama sin la prop onSearch. El componente SearchBar ya maneja el evento onChange correctamente, solo necesita que se pase la prop.
+
+
+3. Componente NoteFormModal - Implementación de la Lógica de Guardado
+   Ubicación: app/components/NoteFormModal.tsx (línea 43)
+   Descripción: La función handleSubmit en NoteFormModal tiene un comentario TODO y la lógica de guardado fue removida/comentada. El formulario necesita validar correctamente la entrada, procesar el contenido (especialmente para el modo lista), y llamar al callback onSave con la estructura de datos correcta.
+   
+   Tareas:
+   - Implementar validación para asegurar que el título no esté vacío (ya tiene atributo required, pero se necesita verificación en tiempo de ejecución)
+   - Procesar contenido basado en isListMode:
+     * Si es modo lista: dividir contenido por saltos de línea, recortar cada línea, filtrar líneas vacías
+     * Si es modo texto: recortar la cadena de contenido
+   - Manejar tanto escenarios de creación como de edición (verificar si existe la prop note)
+   - Llamar al callback onSave con datos de nota formateados correctamente: { title, content, status }
+   - Solo cerrar el modal y restablecer el formulario si el guardado es exitoso
+   - Mostrar mensaje de error si la validación falla (mejora opcional)
+   
+   Contexto: El modal recibe el callback onSave desde page.tsx que llama a addNote del contexto. El formulario tiene todo el estado necesario (title, content, status, isListMode) pero la función handleSubmit necesita procesar estos datos correctamente antes de llamar a onSave. La prop note permite editar notas existentes, pero actualmente solo addNote está implementado - updateNote necesitaría ser llamado para el modo edición.
+
+
+MEJORAS ADICIONALES (No están en comentarios TODO pero se recomiendan):
+------------------------------------------------------------------------
+
+4. Funcionalidad de Editar Nota
+   Descripción: El NoteFormModal soporta edición (tiene prop note), pero page.tsx no pasa una nota al abrir el modal. Se necesita agregar la capacidad de editar notas existentes.
+   
+   Tareas:
+   - Agregar botón de editar o manejador de clic en NoteCard para abrir el modal en modo edición
+   - Pasar la nota seleccionada a NoteFormModal al editar
+   - Actualizar handleSaveNote en page.tsx para verificar si se está editando y llamar a updateNote en lugar de addNote
+   - Asegurar que el título del modal cambie a "Editar Nota" cuando se proporciona la prop note
+
+5. ID de Nota en NoteCard
+   Descripción: NoteCard no recibe el id de la nota, que es necesario para los manejadores de acción (onComplete, onDelete).
+   
+   Tareas:
+   - Agregar prop id a la interfaz NoteCardProps
+   - Pasar note.id desde page.tsx a cada NoteCard
+   - Usar id en los manejadores de los botones de acción
